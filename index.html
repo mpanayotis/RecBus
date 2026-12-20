@@ -1,0 +1,1889 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Καταγραφή Χτυπημάτων & Ζημιών</title>
+    <style>
+        /* === RESET & ΒΑΣΙΚΑ === */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --surface-alt: #f8fafc;
+            --text: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --border-strong: #cbd5e1;
+            --primary: #1e40af;
+            --primary-light: #2563eb;
+            --primary-hover: #1d4ed8;
+            --primary-soft: #eff6ff;
+            --success: #059669;
+            --success-hover: #047857;
+            --success-soft: #ecfdf5;
+            --danger: #dc2626;
+            --danger-hover: #b91c1c;
+            --danger-soft: #fef2f2;
+            --warning: #d97706;
+            --warning-soft: #fffbeb;
+            --radius: 16px;
+            --radius-sm: 12px;
+            --shadow: 0 4px 16px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+            --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.14);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+            padding-bottom: 48px;
+        }
+
+        /* === ΕΠΙΚΕΦΑΛΙΔΑ (HEADER) === */
+        .app-header {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            padding: 18px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            box-shadow: 0 4px 18px rgba(30, 64, 175, 0.25);
+        }
+
+        .header-inner {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .brand-icon {
+            width: 46px;
+            height: 46px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.18);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            backdrop-filter: blur(6px);
+        }
+
+        .brand-icon svg {
+            width: 26px;
+            height: 26px;
+            color: #ffffff;
+        }
+
+        .brand-title {
+            font-size: 1.15rem;
+            font-weight: 800;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+        }
+
+        .brand-subtitle {
+            font-size: 0.78rem;
+            color: rgba(255, 255, 255, 0.85);
+            margin-top: 2px;
+        }
+
+        .header-badges {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .stat-badge {
+            background: rgba(255, 255, 255, 0.16);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            padding: 6px 10px;
+            text-align: center;
+            min-width: 64px;
+        }
+
+        .stat-badge .stat-value {
+            display: block;
+            font-size: 0.95rem;
+            font-weight: 800;
+            line-height: 1.1;
+            color: #ffffff;
+        }
+
+        .stat-badge .stat-label {
+            display: block;
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: rgba(255, 255, 255, 0.82);
+            margin-top: 2px;
+        }
+
+        @media (max-width: 480px) {
+            .storage-badge {
+                display: none;
+            }
+            .brand-title {
+                font-size: 1.02rem;
+            }
+        }
+
+        /* === ΚΥΡΙΟ ΠΕΡΙΕΧΟΜΕΝΟ === */
+        .container {
+            max-width: 780px;
+            margin: 0 auto;
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        /* === ΚΑΡΤΕΣ === */
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+            padding: 20px;
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 18px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .card-title svg {
+            width: 20px;
+            height: 20px;
+            color: var(--primary-light);
+        }
+
+        /* === ΖΩΝΤΑΝΗ ΗΜΕΡΟΜΗΝΙΑ === */
+        .live-date-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            background: var(--primary-soft);
+            border: 1px solid #bfdbfe;
+            border-radius: var(--radius-sm);
+            padding: 10px 14px;
+            margin-bottom: 16px;
+        }
+
+        .live-date-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 1.6s infinite;
+            flex-shrink: 0;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.45; transform: scale(0.85); }
+        }
+
+        .live-date-value {
+            font-size: 0.92rem;
+            font-weight: 800;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* === ΦΟΡΜΑ & ΠΕΔΙΑ ΕΙΣΑΓΩΓΗΣ === */
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: #1e293b;
+            margin-bottom: 7px;
+        }
+
+        .label-hint {
+            font-size: 0.74rem;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        /* Ειδικό στυλ πινακίδας αυτοκινήτου */
+        .plate-wrapper {
+            display: flex;
+            align-items: stretch;
+            border: 2px solid var(--border-strong);
+            border-radius: var(--radius-sm);
+            overflow: hidden;
+            background: #ffffff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .plate-wrapper:focus-within {
+            border-color: var(--primary-light);
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+        }
+
+        .plate-eu-strip {
+            width: 38px;
+            background: #1e40af;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            flex-shrink: 0;
+            font-size: 0.65rem;
+            font-weight: 800;
+            letter-spacing: 0.05em;
+            user-select: none;
+        }
+
+        .plate-eu-stars {
+            font-size: 0.62rem;
+            color: #facc15;
+            line-height: 1;
+        }
+
+        .plate-input {
+            flex: 1;
+            border: none;
+            outline: none;
+            padding: 14px 16px;
+            font-size: 1.35rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text);
+            background: transparent;
+            width: 100%;
+        }
+
+        .plate-input::placeholder {
+            color: #94a3b8;
+            font-weight: 600;
+            letter-spacing: 0.04em;
+            font-size: 1.05rem;
+        }
+
+        .text-input, .textarea-input {
+            width: 100%;
+            border: 2px solid var(--border);
+            border-radius: var(--radius-sm);
+            padding: 12px 14px;
+            font-size: 0.98rem;
+            font-family: inherit;
+            color: var(--text);
+            background: var(--surface-alt);
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        }
+
+        .textarea-input {
+            min-height: 82px;
+            resize: vertical;
+        }
+
+        .text-input:focus, .textarea-input:focus {
+            border-color: var(--primary-light);
+            background: #ffffff;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.14);
+        }
+
+        /* === ΚΟΥΜΠΙΑ === */
+        .photo-actions-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        @media (max-width: 480px) {
+            .photo-actions-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 9px;
+            font-family: inherit;
+            font-size: 0.96rem;
+            font-weight: 700;
+            padding: 14px 18px;
+            border-radius: var(--radius-sm);
+            border: 2px solid transparent;
+            cursor: pointer;
+            text-decoration: none;
+            transition: transform 0.12s ease, background-color 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #1e40af, #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.28);
+        }
+
+        .btn-primary:hover {
+            background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #1e293b;
+            border-color: var(--border-strong);
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-alt);
+            border-color: #94a3b8;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.28);
+            width: 100%;
+            padding: 15px 20px;
+            font-size: 1.02rem;
+        }
+
+        .btn-success:hover {
+            background: linear-gradient(135deg, #047857, #059669);
+        }
+
+        .btn-danger-outline {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: #fecaca;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+        }
+
+        .btn-danger-outline:hover {
+            background: #fee2e2;
+        }
+
+        .btn-sm {
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            border-radius: 10px;
+            gap: 6px;
+        }
+
+        .btn-sm svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .form-submit-row {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .form-submit-row .btn-secondary {
+            flex-shrink: 0;
+        }
+
+        /* === ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΦΩΤΟΓΡΑΦΙΩΝ === */
+        .helper-note {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 7px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .compress-indicator {
+            display: none;
+            align-items: center;
+            gap: 8px;
+            margin-top: 10px;
+            padding: 8px 12px;
+            border-radius: 10px;
+            background: var(--warning-soft);
+            border: 1px solid #fde68a;
+            color: #92400e;
+            font-size: 0.82rem;
+            font-weight: 700;
+        }
+
+        .compress-indicator.show {
+            display: flex;
+        }
+
+        .preview-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        .preview-item {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 12px;
+            overflow: hidden;
+            border: 2px solid var(--border);
+            background: #e2e8f0;
+        }
+
+        .preview-item img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            cursor: pointer;
+        }
+
+        .preview-remove {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(15, 23, 42, 0.8);
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 800;
+            line-height: 1;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+        }
+
+        .preview-remove:hover {
+            background: var(--danger);
+        }
+
+        .hidden-input {
+            display: none;
+        }
+
+        /* === ΙΣΤΟΡΙΚΟ & ΑΝΑΖΗΤΗΣΗ === */
+        .history-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .export-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 16px;
+        }
+
+        .search-box svg {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .search-box input {
+            padding-left: 42px;
+        }
+
+        .records-list {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .record-card {
+            background: var(--surface-alt);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px;
+            transition: box-shadow 0.2s, border-color 0.2s;
+        }
+
+        .record-card:hover {
+            border-color: var(--border-strong);
+            box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+        }
+
+        .record-top {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .record-plate {
+            display: inline-flex;
+            align-items: center;
+            border: 1.5px solid #94a3b8;
+            border-radius: 8px;
+            overflow: hidden;
+            background: #ffffff;
+        }
+
+        .record-plate-strip {
+            background: #1e40af;
+            color: #ffffff;
+            font-size: 0.62rem;
+            font-weight: 800;
+            padding: 5px 6px;
+            letter-spacing: 0.04em;
+        }
+
+        .record-plate-text {
+            font-size: 1.02rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            color: var(--text);
+            padding: 3px 10px;
+        }
+
+        .record-date-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            background: #e2e8f0;
+            color: #334155;
+            font-size: 0.75rem;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 999px;
+            margin-top: 6px;
+        }
+
+        .record-notes {
+            font-size: 0.9rem;
+            color: #334155;
+            background: #ffffff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 9px 12px;
+            margin-bottom: 12px;
+            white-space: pre-wrap;
+        }
+
+        .record-photos {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .record-thumb {
+            position: relative;
+            aspect-ratio: 1 / 1;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid var(--border-strong);
+            background: #e2e8f0;
+            cursor: pointer;
+        }
+
+        .record-thumb img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.2s;
+        }
+
+        .record-thumb:hover img {
+            transform: scale(1.06);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 16px;
+            color: var(--text-muted);
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            color: #cbd5e1;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .empty-state small {
+            display: block;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            color: #94a3b8;
+        }
+
+        /* === MODAL ΕΝΣΩΜΑΤΩΜΕΝΗΣ ΚΑΜΕΡΑΣ === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background: rgba(15, 23, 42, 0.72);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .camera-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 120;
+            background: #020617;
+            display: none;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .camera-modal.open {
+            display: flex;
+        }
+
+        .camera-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 16px;
+            background: rgba(2, 6, 23, 0.92);
+            border-bottom: 1px solid #1e293b;
+            color: #ffffff;
+        }
+
+        .camera-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 700;
+            font-size: 0.95rem;
+        }
+
+        .camera-rec-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            animation: pulse 1.2s infinite;
+        }
+
+        .shot-counter {
+            background: #f59e0b;
+            color: #0f172a;
+            font-size: 0.78rem;
+            font-weight: 800;
+            padding: 2px 8px;
+            border-radius: 999px;
+        }
+
+        .camera-viewport {
+            position: relative;
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            background: #000000;
+        }
+
+        .camera-viewport video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .camera-flash {
+            display: none;
+            position: absolute;
+            inset: 0;
+            background: #ffffff;
+            pointer-events: none;
+        }
+
+        .camera-flash.show {
+            display: block;
+        }
+
+        .camera-error-box {
+            display: none;
+            position: absolute;
+            left: 16px;
+            right: 16px;
+            background: rgba(220, 38, 38, 0.95);
+            color: #ffffff;
+            padding: 16px;
+            border-radius: 14px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .camera-error-box.show {
+            display: block;
+        }
+
+        .camera-controls {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            padding: 18px 16px 26px;
+            background: rgba(2, 6, 23, 0.96);
+            border-top: 1px solid #1e293b;
+            gap: 12px;
+        }
+
+        .cam-side-btn {
+            background: #1e293b;
+            color: #ffffff;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 12px 14px;
+            font-size: 0.85rem;
+            font-weight: 700;
+            cursor: pointer;
+            min-width: 92px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .cam-side-btn:hover {
+            background: #334155;
+        }
+
+        .shutter-btn {
+            width: 76px;
+            height: 76px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 5px solid #2563eb;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.3);
+            transition: transform 0.1s;
+        }
+
+        .shutter-btn:active {
+            transform: scale(0.9);
+        }
+
+        .shutter-btn-inner {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            background: #2563eb;
+        }
+
+        /* === MODAL LIGHTBOX & ΔΙΑΓΡΑΦΗΣ === */
+        .dialog-box {
+            background: #ffffff;
+            border-radius: 18px;
+            max-width: 420px;
+            width: 100%;
+            padding: 22px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .dialog-title {
+            font-size: 1.08rem;
+            font-weight: 800;
+            margin-bottom: 8px;
+            color: var(--text);
+        }
+
+        .dialog-text {
+            font-size: 0.92rem;
+            color: var(--text-muted);
+            margin-bottom: 18px;
+        }
+
+        .dialog-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .lightbox-content {
+            position: relative;
+            max-width: 92vw;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .lightbox-content img {
+            max-width: 92vw;
+            max-height: 76vh;
+            border-radius: 14px;
+            box-shadow: var(--shadow-lg);
+            background: #0f172a;
+        }
+
+        .lightbox-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* === TOAST NOTIFICATION === */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%) translateY(90px);
+            background: #0f172a;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            box-shadow: var(--shadow-lg);
+            z-index: 200;
+            opacity: 0;
+            pointer-events: none;
+            transition: transform 0.28s ease, opacity 0.28s ease;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            background: #059669;
+        }
+
+        .toast.error {
+            background: #dc2626;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ΕΠΙΚΕΦΑΛΙΔΑ -->
+    <header class="app-header">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon" aria-hidden="true">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3l7 3v6c0 5-3.5 8.5-7 9.5C8.5 20.5 5 17 5 12V6l7-3z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="brand-title">Καταγραφή Χτυπημάτων</h1>
+                    <p class="brand-subtitle">Φωτογραφίες, πινακίδα &amp; αυτόματη αποθήκευση</p>
+                </div>
+            </div>
+
+            <div class="header-badges">
+                <div class="stat-badge storage-badge" title="Χρήση αποθηκευτικού χώρου IndexedDB">
+                    <span id="db-size-label" class="stat-value">0 KB</span>
+                    <span id="db-status-label" class="stat-label">IndexedDB</span>
+                </div>
+                <div class="stat-badge" title="Συνολικές καταγραφές">
+                    <span id="total-count" class="stat-value">0</span>
+                    <span class="stat-label">Εγγραφές</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- ΚΥΡΙΟ ΠΕΡΙΕΧΟΜΕΝΟ -->
+    <main class="container">
+
+        <!-- ΚΑΡΤΑ ΝΕΑΣ ΚΑΤΑΓΡΑΦΗΣ -->
+        <section class="card" aria-label="Νέα Καταγραφή">
+            <div class="card-header">
+                <h2 class="card-title">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                    </svg>
+                    Νέα Καταγραφή Ζημιάς
+                </h2>
+            </div>
+
+            <!-- Ζωντανή Ημερομηνία & Ώρα -->
+            <div class="live-date-bar">
+                <div class="live-date-left">
+                    <span class="live-dot"></span>
+                    <span>Αυτόματη Ημερομηνία &amp; Ώρα</span>
+                </div>
+                <span id="live-datetime" class="live-date-value">--/--/---- --:--:--</span>
+            </div>
+
+            <form id="damage-form" novalidate>
+                <!-- Αριθμός Πινακίδας / Συλλογής -->
+                <div class="form-group">
+                    <label for="plate-input" class="form-label">
+                        <span>Αριθμός Πινακίδας / Συλλογής *</span>
+                        <span class="label-hint">Αυτόματα κεφαλαία</span>
+                    </label>
+                    <div class="plate-wrapper">
+                        <div class="plate-eu-strip" aria-hidden="true">
+                            <span class="plate-eu-stars">★</span>
+                            <span>GR</span>
+                        </div>
+                        <input
+                            type="text"
+                            id="plate-input"
+                            class="plate-input"
+                            placeholder="π.χ. ΑΒΓ-1234"
+                            autocomplete="off"
+                            required
+                        >
+                    </div>
+                </div>
+
+                <!-- Φωτογραφίες Ζημιάς -->
+                <div class="form-group">
+                    <div class="form-label">
+                        <span>Φωτογραφίες Ζημιάς</span>
+                        <span id="current-photo-count" class="label-hint">0 φωτογραφίες</span>
+                    </div>
+
+                    <div class="photo-actions-grid">
+                        <button type="button" id="open-camera-btn" class="btn btn-primary">
+                            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            </svg>
+                            Άνοιγμα Κάμερας
+                        </button>
+
+                        <label for="gallery-input" class="btn btn-secondary">
+                            <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                            </svg>
+                            Από Συλλογή
+                        </label>
+                    </div>
+
+                    <!-- Κρυφά inputs για fallback κάμερας και επιλογή από συλλογή -->
+                    <input type="file" id="camera-fallback-input" accept="image/*" capture="environment" class="hidden-input">
+                    <input type="file" id="gallery-input" accept="image/*" multiple class="hidden-input">
+
+                    <p class="helper-note">
+                        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                        </svg>
+                        Ενσωματωμένη κάμερα &amp; συμπίεση (1024px) για μέγιστη εξοικονόμηση μνήμης.
+                    </p>
+
+                    <div id="compress-indicator" class="compress-indicator">
+                        Συμπίεση φωτογραφιών σε εξέλιξη...
+                    </div>
+
+                    <div id="preview-grid" class="preview-grid"></div>
+                </div>
+
+                <!-- Σημειώσεις -->
+                <div class="form-group">
+                    <label for="notes-input" class="form-label">
+                        <span>Σημειώσεις (προαιρετικό)</span>
+                    </label>
+                    <textarea
+                        id="notes-input"
+                        class="textarea-input"
+                        placeholder="π.χ. Γρατζουνιά στον πίσω δεξί προφυλακτήρα..."
+                    ></textarea>
+                </div>
+
+                <!-- Υποβολή -->
+                <div class="form-submit-row">
+                    <button type="submit" class="btn btn-success">
+                        <svg fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/>
+                        </svg>
+                        Αποθήκευση Καταγραφής
+                    </button>
+                    <button type="button" id="clear-form-btn" class="btn btn-secondary" title="Καθαρισμός φόρμας">
+                        Καθαρισμός
+                    </button>
+                </div>
+            </form>
+        </section>
+
+        <!-- ΚΑΡΤΑ ΙΣΤΟΡΙΚΟΥ & ΑΝΑΖΗΤΗΣΗΣ -->
+        <section class="card" aria-label="Ιστορικό Καταγραφών">
+            <div class="history-toolbar">
+                <h2 class="card-title">
+                    <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    Ιστορικό Καταγραφών
+                </h2>
+
+                <div class="export-group">
+                    <button type="button" id="export-csv-btn" class="btn btn-secondary btn-sm" title="Εξαγωγή σε CSV">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        CSV
+                    </button>
+                    <button type="button" id="export-json-btn" class="btn btn-secondary btn-sm" title="Εξαγωγή σε JSON">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        JSON
+                    </button>
+                    <button type="button" id="clear-all-btn" class="btn btn-danger-outline btn-sm" title="Διαγραφή όλων">
+                        <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                        </svg>
+                        Όλα
+                    </button>
+                </div>
+            </div>
+
+            <div class="search-box">
+                <svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z"/>
+                </svg>
+                <input
+                    type="search"
+                    id="search-input"
+                    class="text-input"
+                    placeholder="Αναζήτηση με πινακίδα, ημερομηνία ή σημείωση..."
+                >
+            </div>
+
+            <div id="records-list" class="records-list"></div>
+
+            <div id="empty-state" class="empty-state">
+                <svg fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/>
+                </svg>
+                <p>Δεν υπάρχουν αποθηκευμένες καταγραφές ακόμα.</p>
+                <small>Συμπληρώστε την πινακίδα και πατήστε «Αποθήκευση Καταγραφής».</small>
+            </div>
+        </section>
+    </main>
+
+    <!-- ΕΝΣΩΜΑΤΩΜΕΝΗ ΚΑΜΕΡΑ (WebRTC MODAL) -->
+    <div id="camera-modal" class="camera-modal" role="dialog" aria-modal="true" aria-label="Ενσωματωμένη Κάμερα">
+        <div class="camera-topbar">
+            <div class="camera-title-wrap">
+                <span class="camera-rec-dot"></span>
+                <span>Κάμερα</span>
+                <span id="camera-shot-count" class="shot-counter">0</span>
+            </div>
+            <button type="button" id="camera-close-btn" class="cam-side-btn">Τέλος</button>
+        </div>
+
+        <div class="camera-viewport">
+            <video id="camera-video" autoplay playsinline muted></video>
+            <div id="camera-flash" class="camera-flash"></div>
+            <div id="camera-error" class="camera-error-box"></div>
+        </div>
+
+        <div class="camera-controls">
+            <button type="button" id="camera-switch-btn" class="cam-side-btn" title="Εναλλαγή κάμερας">
+                <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+                </svg>
+                Εναλλαγή
+            </button>
+
+            <button type="button" id="camera-shutter-btn" class="shutter-btn" aria-label="Λήψη φωτογραφίας">
+                <span class="shutter-btn-inner"></span>
+            </button>
+
+            <button type="button" id="camera-done-btn" class="cam-side-btn">Έτοιμο</button>
+        </div>
+    </div>
+
+    <!-- LIGHTBOX ΓΙΑ ΜΕΓΕΘΥΝΣΗ ΦΩΤΟΓΡΑΦΙΑΣ -->
+    <div id="lightbox-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Προβολή Φωτογραφίας">
+        <div class="lightbox-content">
+            <img id="lightbox-img" src="" alt="Μεγέθυνση φωτογραφίας">
+            <div class="lightbox-actions">
+                <a id="lightbox-download" class="btn btn-primary btn-sm" download="zimia.jpg">
+                    <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    Λήψη
+                </a>
+                <button type="button" id="lightbox-close-btn" class="btn btn-secondary btn-sm">Κλείσιμο</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL ΕΠΙΒΕΒΑΙΩΣΗΣ ΔΙΑΓΡΑΦΗΣ -->
+    <div id="delete-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="Επιβεβαίωση Διαγραφής">
+        <div class="dialog-box">
+            <h3 class="dialog-title">Επιβεβαίωση Διαγραφής</h3>
+            <p id="delete-modal-text" class="dialog-text">Θέλετε σίγουρα να διαγράψετε αυτή την καταγραφή;</p>
+            <div class="dialog-actions">
+                <button type="button" id="delete-cancel-btn" class="btn btn-secondary btn-sm">Άκυρο</button>
+                <button type="button" id="delete-confirm-btn" class="btn btn-danger-outline btn-sm">Διαγραφή</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <script>
+        // === ΡΥΘΜΙΣΕΙΣ ΒΑΣΗΣ ΔΕΔΟΜΕΝΩΝ ===
+        const DB_NAME = 'DamageLoggerDB_v2';
+        const DB_VERSION = 1;
+        const STORE_NAME = 'records';
+        const OLD_STORAGE_KEY = 'damage_logger_records_v1';
+        const DRAFT_KEY = 'damage_logger_draft_v2';
+
+        // === ΚΑΤΑΣΤΑΣΗ ===
+        let db = null;
+        let records = [];
+        let currentPhotos = [];
+        let mediaStream = null;
+        let currentFacingMode = 'environment';
+        let sessionShotCount = 0;
+        let pendingDeleteId = null;
+        let deleteAllMode = false;
+        let toastTimer = null;
+
+        // === ΑΝΑΦΟΡΕΣ DOM ===
+        const liveDatetimeEl = document.getElementById('live-datetime');
+        const totalCountEl = document.getElementById('total-count');
+        const dbSizeLabel = document.getElementById('db-size-label');
+        const dbStatusLabel = document.getElementById('db-status-label');
+        const formEl = document.getElementById('damage-form');
+        const plateInput = document.getElementById('plate-input');
+        const notesInput = document.getElementById('notes-input');
+        const openCameraBtn = document.getElementById('open-camera-btn');
+        const cameraFallbackInput = document.getElementById('camera-fallback-input');
+        const galleryInput = document.getElementById('gallery-input');
+        const compressIndicator = document.getElementById('compress-indicator');
+        const previewGrid = document.getElementById('preview-grid');
+        const currentPhotoCount = document.getElementById('current-photo-count');
+        const clearFormBtn = document.getElementById('clear-form-btn');
+        const searchInput = document.getElementById('search-input');
+        const recordsList = document.getElementById('records-list');
+        const emptyState = document.getElementById('empty-state');
+        const exportCsvBtn = document.getElementById('export-csv-btn');
+        const exportJsonBtn = document.getElementById('export-json-btn');
+        const clearAllBtn = document.getElementById('clear-all-btn');
+        const toastEl = document.getElementById('toast');
+
+        // Κάμερα
+        const cameraModal = document.getElementById('camera-modal');
+        const cameraVideo = document.getElementById('camera-video');
+        const cameraFlash = document.getElementById('camera-flash');
+        const cameraError = document.getElementById('camera-error');
+        const cameraShotCount = document.getElementById('camera-shot-count');
+        const cameraShutterBtn = document.getElementById('camera-shutter-btn');
+        const cameraSwitchBtn = document.getElementById('camera-switch-btn');
+        const cameraCloseBtn = document.getElementById('camera-close-btn');
+        const cameraDoneBtn = document.getElementById('camera-done-btn');
+
+        // Lightbox
+        const lightboxModal = document.getElementById('lightbox-modal');
+        const lightboxImg = document.getElementById('lightbox-img');
+        const lightboxDownload = document.getElementById('lightbox-download');
+        const lightboxCloseBtn = document.getElementById('lightbox-close-btn');
+
+        // Διαγραφή
+        const deleteModal = document.getElementById('delete-modal');
+        const deleteModalText = document.getElementById('delete-modal-text');
+        const deleteCancelBtn = document.getElementById('delete-cancel-btn');
+        const deleteConfirmBtn = document.getElementById('delete-confirm-btn');
+
+        // === ΒΟΗΘΗΤΙΚΕΣ ΣΥΝΑΡΤΗΣΕΙΣ ===
+        function formatGreekDateTime(date) {
+            const pad = (n) => String(n).padStart(2, '0');
+            return `${pad(date.getDate())}/${pad(date.getMonth() + 1)}/${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+        }
+
+        function updateLiveClock() {
+            liveDatetimeEl.textContent = formatGreekDateTime(new Date());
+        }
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+
+        function showToast(message, type = 'success') {
+            toastEl.textContent = message;
+            toastEl.className = `toast show ${type}`;
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toastEl.className = 'toast';
+            }, 3000);
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // === INDEXEDDB ===
+        function openDatabase() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('Δεν υποστηρίζεται IndexedDB'));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+                request.onupgradeneeded = (e) => {
+                    const database = e.target.result;
+                    if (!database.objectStoreNames.contains(STORE_NAME)) {
+                        database.createObjectStore(STORE_NAME, { keyPath: 'id' });
+                    }
+                };
+                request.onsuccess = (e) => {
+                    db = e.target.result;
+                    resolve(db);
+                };
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function dbGetAll() {
+            return new Promise((resolve, reject) => {
+                if (!db) return resolve([]);
+                const tx = db.transaction(STORE_NAME, 'readonly');
+                const req = tx.objectStore(STORE_NAME).getAll();
+                req.onsuccess = () => {
+                    const list = req.result || [];
+                    list.sort((a, b) => (b.isoDate || '').localeCompare(a.isoDate || ''));
+                    resolve(list);
+                };
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbPut(record) {
+            return new Promise((resolve, reject) => {
+                if (!db) return reject(new Error('Η βάση δεν είναι έτοιμη'));
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).put(record);
+                req.onsuccess = () => resolve(true);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbDelete(id) {
+            return new Promise((resolve, reject) => {
+                if (!db) return resolve(true);
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).delete(id);
+                req.onsuccess = () => resolve(true);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        function dbClearAll() {
+            return new Promise((resolve, reject) => {
+                if (!db) return resolve(true);
+                const tx = db.transaction(STORE_NAME, 'readwrite');
+                const req = tx.objectStore(STORE_NAME).clear();
+                req.onsuccess = () => resolve(true);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function migrateFromLocalStorage() {
+            try {
+                const raw = localStorage.getItem(OLD_STORAGE_KEY);
+                if (!raw) return;
+                const oldItems = JSON.parse(raw);
+                if (Array.isArray(oldItems) && oldItems.length > 0) {
+                    for (const item of oldItems) {
+                        if (item && item.id) await dbPut(item);
+                    }
+                    localStorage.removeItem(OLD_STORAGE_KEY);
+                    showToast(`Μεταφέρθηκαν ${oldItems.length} παλιές καταγραφές!`, 'success');
+                }
+            } catch (err) {
+                console.warn('Σφάλμα μεταφοράς LocalStorage:', err);
+            }
+        }
+
+        function updateStorageStats() {
+            totalCountEl.textContent = records.length;
+            try {
+                const bytes = JSON.stringify(records).length;
+                if (bytes < 1024 * 1024) {
+                    dbSizeLabel.textContent = `${Math.round(bytes / 1024)} KB`;
+                } else {
+                    dbSizeLabel.textContent = `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+                }
+            } catch (_) {
+                dbSizeLabel.textContent = 'OK';
+            }
+        }
+
+        // === ΠΡΟΧΕΙΡΟ ΦΟΡΜΑΣ ===
+        function saveDraft() {
+            try {
+                localStorage.setItem(DRAFT_KEY, JSON.stringify({
+                    plate: plateInput.value,
+                    notes: notesInput.value,
+                    photos: currentPhotos
+                }));
+            } catch (_) {
+                try {
+                    localStorage.setItem(DRAFT_KEY, JSON.stringify({
+                        plate: plateInput.value,
+                        notes: notesInput.value,
+                        photos: []
+                    }));
+                } catch (__) {}
+            }
+        }
+
+        function loadDraft() {
+            try {
+                const raw = localStorage.getItem(DRAFT_KEY);
+                if (!raw) return;
+                const draft = JSON.parse(raw);
+                if (draft.plate) plateInput.value = draft.plate;
+                if (draft.notes) notesInput.value = draft.notes;
+                if (Array.isArray(draft.photos)) {
+                    currentPhotos = draft.photos;
+                    renderPreviews();
+                }
+            } catch (_) {}
+        }
+
+        function clearDraft() {
+            localStorage.removeItem(DRAFT_KEY);
+        }
+
+        plateInput.addEventListener('input', () => {
+            plateInput.value = plateInput.value.toUpperCase();
+            saveDraft();
+        });
+        notesInput.addEventListener('input', saveDraft);
+
+        // === ΣΥΜΠΙΕΣΗ ΕΙΚΟΝΑΣ (1024px, JPEG 0.65) ===
+        function compressImage(file, maxDim = 1024, quality = 0.65) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w >= h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = ev.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // === ΠΡΟΕΠΙΣΚΟΠΗΣΗ ΦΩΤΟΓΡΑΦΙΩΝ ===
+        function renderPreviews() {
+            currentPhotoCount.textContent = `${currentPhotos.length} ${currentPhotos.length === 1 ? 'φωτογραφία' : 'φωτογραφίες'}`;
+            previewGrid.innerHTML = '';
+
+            currentPhotos.forEach((src, index) => {
+                const item = document.createElement('div');
+                item.className = 'preview-item';
+
+                const img = document.createElement('img');
+                img.src = src;
+                img.alt = `Φωτογραφία ${index + 1}`;
+                img.addEventListener('click', () => openLightbox(src, `foto_${index + 1}.jpg`));
+
+                const removeBtn = document.createElement('button');
+                removeBtn.type = 'button';
+                removeBtn.className = 'preview-remove';
+                removeBtn.textContent = '×';
+                removeBtn.title = 'Αφαίρεση φωτογραφίας';
+                removeBtn.addEventListener('click', () => {
+                    currentPhotos.splice(index, 1);
+                    renderPreviews();
+                    saveDraft();
+                });
+
+                item.appendChild(img);
+                item.appendChild(removeBtn);
+                previewGrid.appendChild(item);
+            });
+        }
+
+        // === ΕΝΣΩΜΑΤΩΜΕΝΗ ΚΑΜΕΡΑ (WebRTC + Fallback) ===
+        async function startCameraStream() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach((t) => t.stop());
+                mediaStream = null;
+            }
+            cameraError.classList.remove('show');
+            try {
+                mediaStream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        facingMode: { ideal: currentFacingMode },
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 }
+                    },
+                    audio: false
+                });
+                cameraVideo.srcObject = mediaStream;
+                await cameraVideo.play();
+            } catch (err) {
+                console.warn('WebRTC camera error:', err);
+                cameraError.textContent = 'Δεν ήταν δυνατό το άνοιγμα της ενσωματωμένης κάμερας. Δοκιμάστε εναλλακτικά τη συλλογή ή την κάμερα της συσκευής.';
+                cameraError.classList.add('show');
+            }
+        }
+
+        async function openCameraModal() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                // Fallback σε native capture
+                cameraFallbackInput.click();
+                return;
+            }
+            sessionShotCount = 0;
+            cameraShotCount.textContent = '0';
+            cameraModal.classList.add('open');
+            document.body.style.overflow = 'hidden';
+            await startCameraStream();
+        }
+
+        function closeCameraModal() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach((t) => t.stop());
+                mediaStream = null;
+            }
+            cameraVideo.srcObject = null;
+            cameraModal.classList.remove('open');
+            document.body.style.overflow = '';
+            if (sessionShotCount > 0) {
+                showToast(`Προστέθηκαν ${sessionShotCount} φωτογραφίες!`, 'success');
+            }
+        }
+
+        function captureShot() {
+            if (!mediaStream || !cameraVideo.videoWidth || !cameraVideo.videoHeight) {
+                showToast('Η κάμερα δεν είναι έτοιμη ακόμα.', 'error');
+                return;
+            }
+            const maxDim = 1024;
+            let w = cameraVideo.videoWidth;
+            let h = cameraVideo.videoHeight;
+            if (w > maxDim || h > maxDim) {
+                if (w >= h) {
+                    h = Math.round((h * maxDim) / w);
+                    w = maxDim;
+                } else {
+                    w = Math.round((w * maxDim) / h);
+                    h = maxDim;
+                }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            canvas.getContext('2d').drawImage(cameraVideo, 0, 0, w, h);
+
+            currentPhotos.push(canvas.toDataURL('image/jpeg', 0.65));
+            sessionShotCount += 1;
+            cameraShotCount.textContent = String(sessionShotCount);
+
+            cameraFlash.classList.add('show');
+            setTimeout(() => cameraFlash.classList.remove('show'), 100);
+
+            renderPreviews();
+            saveDraft();
+        }
+
+        openCameraBtn.addEventListener('click', openCameraModal);
+        cameraCloseBtn.addEventListener('click', closeCameraModal);
+        cameraDoneBtn.addEventListener('click', closeCameraModal);
+        cameraShutterBtn.addEventListener('click', captureShot);
+        cameraSwitchBtn.addEventListener('click', async () => {
+            currentFacingMode = currentFacingMode === 'environment' ? 'user' : 'environment';
+            await startCameraStream();
+        });
+
+        // === ΧΕΙΡΙΣΜΟΣ ΑΡΧΕΙΩΝ (ΣΥΛΛΟΓΗ / FALLBACK ΚΑΜΕΡΑΣ) ===
+        async function handleFileInput(files) {
+            if (!files || files.length === 0) return;
+            compressIndicator.classList.add('show');
+            try {
+                let added = 0;
+                for (const file of Array.from(files)) {
+                    if (!file.type.startsWith('image/')) continue;
+                    const dataUrl = await compressImage(file, 1024, 0.65);
+                    currentPhotos.push(dataUrl);
+                    added++;
+                }
+                if (added > 0) {
+                    renderPreviews();
+                    saveDraft();
+                    showToast(`Προστέθηκαν ${added} συμπιεσμένες φωτογραφίες!`, 'success');
+                }
+            } catch (err) {
+                console.error(err);
+                showToast('Σφάλμα κατά την επεξεργασία της εικόνας.', 'error');
+            } finally {
+                compressIndicator.classList.remove('show');
+                galleryInput.value = '';
+                cameraFallbackInput.value = '';
+            }
+        }
+
+        galleryInput.addEventListener('change', (e) => handleFileInput(e.target.files));
+        cameraFallbackInput.addEventListener('change', (e) => handleFileInput(e.target.files));
+
+        // === ΑΠΟΘΗΚΕΥΣΗ ΝΕΑΣ ΚΑΤΑΓΡΑΦΗΣ ===
+        formEl.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const plate = plateInput.value.trim().toUpperCase();
+            if (!plate) {
+                plateInput.focus();
+                showToast('Παρακαλώ εισάγετε αριθμό πινακίδας!', 'error');
+                return;
+            }
+
+            const now = new Date();
+            const record = {
+                id: 'rec_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                plate,
+                notes: notesInput.value.trim(),
+                dateTime: formatGreekDateTime(now),
+                isoDate: now.toISOString(),
+                photos: [...currentPhotos]
+            };
+
+            try {
+                await dbPut(record);
+                records.unshift(record);
+                plateInput.value = '';
+                notesInput.value = '';
+                currentPhotos = [];
+                renderPreviews();
+                clearDraft();
+                renderRecords();
+                updateStorageStats();
+                showToast('Η καταγραφή αποθηκεύτηκε!', 'success');
+            } catch (err) {
+                console.error(err);
+                showToast('Αποτυχία αποθήκευσης στην IndexedDB.', 'error');
+            }
+        });
+
+        clearFormBtn.addEventListener('click', () => {
+            plateInput.value = '';
+            notesInput.value = '';
+            currentPhotos = [];
+            renderPreviews();
+            clearDraft();
+            showToast('Η φόρμα καθαρίστηκε.', 'success');
+        });
+
+        // === ΠΡΟΒΟΛΗ ΙΣΤΟΡΙΚΟΥ & ΑΝΑΖΗΤΗΣΗ ===
+        function renderRecords() {
+            const q = searchInput.value.trim().toLowerCase();
+            const filtered = records.filter((r) => {
+                if (!q) return true;
+                return (
+                    (r.plate || '').toLowerCase().includes(q) ||
+                    (r.dateTime || '').toLowerCase().includes(q) ||
+                    (r.notes || '').toLowerCase().includes(q)
+                );
+            });
+
+            recordsList.innerHTML = '';
+            if (filtered.length === 0) {
+                emptyState.style.display = 'block';
+                return;
+            }
+            emptyState.style.display = 'none';
+
+            filtered.forEach((rec) => {
+                const card = document.createElement('article');
+                card.className = 'record-card';
+
+                const photosHtml = (rec.photos || []).map((p, idx) => `
+                    <div class="record-thumb" data-rec="${escapeHtml(rec.id)}" data-idx="${idx}">
+                        <img src="${p}" alt="Φωτογραφία ${idx + 1} - ${escapeHtml(rec.plate)}" loading="lazy">
+                    </div>
+                `).join('');
+
+                card.innerHTML = `
+                    <div class="record-top">
+                        <div>
+                            <div class="record-plate">
+                                <span class="record-plate-strip">GR</span>
+                                <span class="record-plate-text">${escapeHtml(rec.plate)}</span>
+                            </div>
+                            <div class="record-date-badge">${escapeHtml(rec.dateTime)}</div>
+                        </div>
+                        <button type="button" class="btn btn-danger-outline btn-sm" data-delete-id="${escapeHtml(rec.id)}" title="Διαγραφή">
+                            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                            </svg>
+                            Διαγραφή
+                        </button>
+                    </div>
+                    ${rec.notes ? `<div class="record-notes">${escapeHtml(rec.notes)}</div>` : ''}
+                    ${photosHtml ? `<div class="record-photos">${photosHtml}</div>` : ''}
+                `;
+
+                card.querySelectorAll('.record-thumb').forEach((thumb) => {
+                    thumb.addEventListener('click', () => {
+                        const idx = Number(thumb.getAttribute('data-idx'));
+                        const src = rec.photos[idx];
+                        if (src) openLightbox(src, `${rec.plate}_${idx + 1}.jpg`);
+                    });
+                });
+
+                const delBtn = card.querySelector('[data-delete-id]');
+                if (delBtn) {
+                    delBtn.addEventListener('click', () => openDeleteModal(rec));
+                }
+
+                recordsList.appendChild(card);
+            });
+        }
+
+        searchInput.addEventListener('input', renderRecords);
+
+        // === LIGHTBOX ===
+        function openLightbox(src, filename) {
+            lightboxImg.src = src;
+            lightboxDownload.href = src;
+            lightboxDownload.download = filename || 'zimia.jpg';
+            lightboxModal.classList.add('open');
+        }
+
+        function closeLightbox() {
+            lightboxModal.classList.remove('open');
+            lightboxImg.src = '';
+        }
+
+        lightboxCloseBtn.addEventListener('click', closeLightbox);
+        lightboxModal.addEventListener('click', (e) => {
+            if (e.target === lightboxModal) closeLightbox();
+        });
+
+        // === MODAL ΔΙΑΓΡΑΦΗΣ ===
+        function openDeleteModal(rec) {
+            deleteAllMode = false;
+            pendingDeleteId = rec.id;
+            deleteModalText.textContent = `Θέλετε σίγουρα να διαγράψετε την καταγραφή "${rec.plate}" (${rec.dateTime});`;
+            deleteModal.classList.add('open');
+        }
+
+        clearAllBtn.addEventListener('click', () => {
+            if (records.length === 0) {
+                showToast('Δεν υπάρχουν καταγραφές για διαγραφή.', 'error');
+                return;
+            }
+            deleteAllMode = true;
+            pendingDeleteId = null;
+            deleteModalText.textContent = `Θέλετε σίγουρα να διαγράψετε και τις ${records.length} καταγραφές από τη συσκευή;`;
+            deleteModal.classList.add('open');
+        });
+
+        function closeDeleteModal() {
+            deleteModal.classList.remove('open');
+            pendingDeleteId = null;
+            deleteAllMode = false;
+        }
+
+        deleteCancelBtn.addEventListener('click', closeDeleteModal);
+        deleteConfirmBtn.addEventListener('click', async () => {
+            try {
+                if (deleteAllMode) {
+                    await dbClearAll();
+                    records = [];
+                    showToast('Όλες οι καταγραφές διαγράφηκαν.', 'success');
+                } else if (pendingDeleteId) {
+                    await dbDelete(pendingDeleteId);
+                    records = records.filter((r) => r.id !== pendingDeleteId);
+                    showToast('Η καταγραφή διαγράφηκε.', 'success');
+                }
+                renderRecords();
+                updateStorageStats();
+            } catch (err) {
+                console.error(err);
+                showToast('Σφάλμα κατά τη διαγραφή.', 'error');
+            } finally {
+                closeDeleteModal();
+            }
+        });
+
+        // === ΕΞΑΓΩΓΗ CSV & JSON (ΜΕ ΗΜΕΡΟΜΗΝΙΑ & ΩΡΑ ΣΤΟ ΟΝΟΜΑ ΑΡΧΕΙΟΥ) ===
+        function getTimestampFilename(prefix, ext) {
+            const now = new Date();
+            const pad = (n) => String(n).padStart(2, '0');
+            const date = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+            const time = `${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}`;
+            return `${prefix}_${date}_${time}.${ext}`;
+        }
+
+        function downloadBlob(content, filename, mimeType) {
+            const blob = new Blob([content], { type: mimeType });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        }
+
+        exportCsvBtn.addEventListener('click', () => {
+            if (records.length === 0) {
+                showToast('Δεν υπάρχουν καταγραφές για εξαγωγή.', 'error');
+                return;
+            }
+            const header = ['Πινακίδα', 'Ημερομηνία & Ώρα', 'Πλήθος Φωτογραφιών', 'Σημειώσεις'];
+            const rows = records.map((r) => [
+                `"${(r.plate || '').replace(/"/g, '""')}"`,
+                `"${(r.dateTime || '').replace(/"/g, '""')}"`,
+                (r.photos || []).length,
+                `"${(r.notes || '').replace(/"/g, '""')}"`
+            ].join(';'));
+            const csv = '\uFEFF' + [header.join(';'), ...rows].join('\n');
+            const filename = getTimestampFilename('katagrafes_xtypimaton', 'csv');
+            downloadBlob(csv, filename, 'text/csv;charset=utf-8;');
+            showToast(`Εξήχθη: ${filename}`, 'success');
+        });
+
+        exportJsonBtn.addEventListener('click', () => {
+            if (records.length === 0) {
+                showToast('Δεν υπάρχουν καταγραφές για εξαγωγή.', 'error');
+                return;
+            }
+            const json = JSON.stringify(records, null, 2);
+            const filename = getTimestampFilename('katagrafes_xtypimaton', 'json');
+            downloadBlob(json, filename, 'application/json');
+            showToast(`Εξήχθη: ${filename}`, 'success');
+        });
+
+        // === ΕΚΚΙΝΗΣΗ ===
+        async function initApp() {
+            try {
+                await openDatabase();
+                await migrateFromLocalStorage();
+                records = await dbGetAll();
+                dbStatusLabel.textContent = 'IndexedDB ✓';
+            } catch (err) {
+                console.error(err);
+                dbStatusLabel.textContent = 'Περιορισμένη';
+                showToast('Πρόβλημα με την τοπική βάση δεδομένων.', 'error');
+            }
+            loadDraft();
+            renderRecords();
+            updateStorageStats();
+        }
+
+        initApp();
+    </script>
+</body>
+</html>
